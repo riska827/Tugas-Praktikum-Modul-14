@@ -1,28 +1,35 @@
-
 package com.mycompany.praktikum_13;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.time.LocalDate;
 
 public class TransaksiPeminjaman {
     public static void prosesPinjam(Anggota anggota, Koleksi koleksi) {
-        System.out.println("\n===== STRUK TRANSAKSI =====");
-        System.out.println("Peminjam : " + anggota.getNama() + " (" + anggota.getNpm() + ")");
-        System.out.println("Item     : " + koleksi.getJudul());
-        System.out.println("Status   : Berhasil dicatat di sistem.");
-        
-        koleksi.caraPinjam();
+        prosesPinjamGUI(anggota, koleksi, LocalDate.now());
+    }
+
+    public static String prosesPinjamGUI(Anggota anggota, Koleksi koleksi, LocalDate tanggalPinjam) {
+        StringBuilder struk = new StringBuilder();
+        struk.append("Peminjam : ").append(anggota.getNama()).append(" (").append(anggota.getNpm()).append(")\n");
+        struk.append("Item     : ").append(koleksi.getJudul()).append("\n");
+        struk.append("Tanggal  : ").append(tanggalPinjam).append("\n");
+        struk.append("Status   : Berhasil dicatat di sistem.\n");
+
         if (koleksi instanceof DapatDipinjam) {
-           ((DapatDipinjam) koleksi).prosesPinjamFisik();
+            ((DapatDipinjam) koleksi).prosesPinjamFisik();
+            struk.append("Catatan  : Koleksi fisik wajib diserahkan di meja administrasi.");
+        } else {
+            struk.append("Catatan  : Koleksi digital diakses langsung melalui aplikasi.");
         }
-        System.out.println("==========================");
-        
+
         try (FileWriter pipaTulis = new FileWriter("log_transaksi.txt", true)) {
-            String log = "Peminjam: " + anggota.getNama() + " | Item: " + koleksi.getJudul() + "\n";
+            String log = "[" + tanggalPinjam + "] Peminjam: " + anggota.getNama()
+                    + " (" + anggota.getNpm() + ") | Item: " + koleksi.getJudul() + "\n";
             pipaTulis.write(log);
-            pipaTulis.close();
-        }catch (IOException e) {
-            System.out.println("Peringatan: Gagal menulis log transaksi ke file. " +e.getMessage());
+        } catch (IOException e) {
+            struk.append("\n[Peringatan Log] Gagal menulis log_transaksi.txt: ").append(e.getMessage());
         }
+        return struk.toString();
     }
 }

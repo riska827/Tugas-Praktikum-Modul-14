@@ -178,4 +178,54 @@ public String cariKoleksiLiveTeks(String kataKunci) {
     }
     return sb.toString();
 }
+
+public void setNamaPerpus(String namaPerpus) {
+    this.namaPerpus = namaPerpus;
+}
+
+public boolean isNpmTerdaftar(String npm) {
+    return dataAnggota.containsKey(npm);
+}
+
+public ArrayList<Koleksi> getDaftarKoleksi() {
+    return this.daftarKoleksi;
+}
+
+public ArrayList<Anggota> getDaftarAnggota() {
+    return new ArrayList<>(this.dataAnggota.values());
+}
+
+public void hapusKoleksi(int index) {
+    if (index < 0 || index >= daftarKoleksi.size()) {
+        throw new IndexOutOfBoundsException("Indeks koleksi tidak valid.");
+    }
+    daftarKoleksi.remove(index);
+    Koleksi.totalKoleksiBerhasilDibuat = daftarKoleksi.size();
+}
+
+public Koleksi cariKoleksiObjek(String judul) throws KoleksiTidakDitemukanException {
+    for (Koleksi k : daftarKoleksi) {
+        if (k.getJudul().equalsIgnoreCase(judul.trim())) {
+            return k;
+        }
+    }
+    throw new KoleksiTidakDitemukanException(
+            "Koleksi dengan judul '" + judul + "' tidak terdaftar di sistem.");
+}
+
+public String bacaLogTransaksiTeks() {
+    File fileLog = new File("log_transaksi.txt");
+    if (!fileLog.exists()) {
+        return "Belum ada catatan transaksi pada log_transaksi.txt.";
+    }
+    StringBuilder sb = new StringBuilder();
+    try (Scanner mesinBaca = new Scanner(fileLog)) {
+        while (mesinBaca.hasNextLine()) {
+            sb.append(mesinBaca.nextLine()).append("\n");
+        }
+    } catch (FileNotFoundException e) {
+        return "Gagal membaca file log: " + e.getMessage();
+    }
+    return sb.toString();
+}
 }
